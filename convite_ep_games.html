@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite Especial - EP Games 🎮</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.28), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.25), transparent 40%),
+        linear-gradient(135deg, #090d1a 0%, #111827 50%, #0b1120 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .hint {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #67e8f9;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+      animation: pulse 1.8s ease-in-out infinite;
+      transition: opacity 0.4s ease;
+      text-align: center;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .scene {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      height: 290px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 340px;
+      height: 220px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scene.open .envelope-wrapper {
+      transform: translateY(105px);
+      cursor: default;
+    }
+
+    /* Fundo interno do envelope */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #1e1b4b, #0f172a);
+      border-radius: 14px;
+      border: 2px solid #8b5cf6;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.4), 0 20px 45px rgba(0, 0, 0, 0.65);
+      z-index: 1;
+    }
+
+    /* Cartão interno */
+    .card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 200px;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      border: 2px solid #22d3ee;
+      border-radius: 14px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+                  height 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+                  box-shadow 0.5s ease;
+      overflow: hidden;
+    }
+
+    .scene.open .card {
+      transform: translateY(-195px);
+      height: 350px;
+      z-index: 10;
+      box-shadow: 0 0 35px rgba(34, 211, 238, 0.5), 0 25px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid #c084fc;
+      color: #f3e8ff;
+    }
+
+    .card h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #22d3ee, #fde047, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      margin: 8px 0;
+    }
+
+    .details {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #bae6fd;
+      line-height: 1.5;
+    }
+
+    .details strong {
+      color: #fde047;
+    }
+
+    .btn-confirm {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      color: #090d1a;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-confirm:hover {
+      transform: scale(1.03);
+      filter: brightness(1.1);
+    }
+
+    .btn-confirm:active {
+      transform: scale(0.98);
+    }
+
+    .confirmed-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid #4ade80;
+      color: #bbf7d0;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .card.confirmed .btn-confirm {
+      display: none;
+    }
+
+    .card.confirmed .confirmed-msg {
+      display: block;
+    }
+
+    /* Abas laterais e inferior (frente do envelope) */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-left: 2px solid #a855f7;
+    }
+
+    .flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #164e63 0%, #1e1b4b 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-right: 2px solid #22d3ee;
+    }
+
+    .flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #1e1b4b 0%, #312e81 100%);
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      border-bottom: 2px solid #8b5cf6;
+    }
+
+    /* Tampa superior que abre em 3D */
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 130px;
+      background: linear-gradient(180deg, #4c1d95 0%, #1e1b4b 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-top: 2px solid #c084fc;
+      backface-visibility: visible;
+    }
+
+    .scene.open .flap-top {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    /* Selo gamer clicável */
+    .seal {
+      position: absolute;
+      top: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      border: 3px solid #fef08a;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      z-index: 5;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .scene:not(.open):hover .seal {
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    .scene.open .seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    .reopen-btn {
+      position: relative;
+      z-index: 2;
+      margin-top: 130px;
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #94a3b8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reopen-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reopen-btn:hover {
+      color: #f8fafc;
+      border-color: #22d3ee;
+    }
+
+    @media (max-width: 420px) {
+      .envelope-wrapper {
+        width: 300px;
+        height: 200px;
+      }
+      .scene.open .card {
+        transform: translateY(-185px);
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <canvas class="confetti-canvas" id="confetti"></canvas>
+
+  <div class="hint" id="hint">👆 Clique no envelope para abrir!</div>
+
+  <div class="scene" id="scene" role="button" aria-label="Abrir convite do EP Games">
+    <div class="envelope-wrapper">
+      <div class="envelope-back"></div>
+
+      <div class="card" id="card">
+        <div>
+          <span class="badge">Convite Especial • Player 2</span>
+          <h1>EP GAMES!<br>Bora comigo? 🎮</h1>
+          <p>
+            E aí! Vai rolar um evento gigante de games e eu quero muito que você vá comigo. Vai ter arenas liberadas, torneios, cosplay e muita diversão!
+          </p>
+        </div>
+
+        <div class="details">
+          📅 <strong>Data:</strong> 22 de janeiro (sexta-feira)<br>
+          ⏰ <strong>Horário:</strong> das 12h às 21h<br>
+          📍 <strong>Local:</strong> Shopping Iguatemi Campinas
+        </div>
+
+        <div style="width: 100%;">
+          <button class="btn-confirm" id="confirmBtn" type="button">SIM, BORA! 🚀</button>
+          <div class="confirmed-msg" id="confirmedMsg">
+            ✅ GG! Me manda um "BORA" no WhatsApp! 🔥
+          </div>
+        </div>
+      </div>
+
+      <div class="envelope-front">
+        <div class="flap-left"></div>
+        <div class="flap-right"></div>
+        <div class="flap-bottom"></div>
+      </div>
+
+      <div class="flap-top"></div>
+      <div class="seal">🎮</div>
+    </div>
+  </div>
+
+  <button class="reopen-btn" id="closeBtn" type="button">Fechar envelope</button>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const hint = document.getElementById('hint');
+    const closeBtn = document.getElementById('closeBtn');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const card = document.getElementById('card');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    let isOpen = false;
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 110) {
+      const colors = ['#22d3ee', '#a855f7', '#fde047', '#f97316', '#4ade80', '#f472b6'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+          y: canvas.height / 2 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -(Math.random() * 10 + 4),
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.28,
+          life: 1
+        });
+      }
+      if (!animationId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0.02 && p.y < canvas.height + 30);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.vRot;
+        p.life -= 0.006;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animationId = requestAnimationFrame(animateConfetti);
+      } else {
+        animationId = null;
+      }
+    }
+
+    scene.addEventListener('click', (e) => {
+      if (e.target === confirmBtn) return;
+      if (!isOpen) {
+        isOpen = true;
+        scene.classList.add('open');
+        hint.classList.add('hidden');
+        closeBtn.classList.add('visible');
+        setTimeout(() => launchConfetti(100), 300);
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      isOpen = false;
+      scene.classList.remove('open');
+      hint.classList.remove('hidden');
+      closeBtn.classList.remove('visible');
+      card.classList.remove('confirmed');
+    });
+
+    confirmBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      card.classList.add('confirmed');
+      launchConfetti(130);
+    });
+  </script>
+</body>
+</html>
